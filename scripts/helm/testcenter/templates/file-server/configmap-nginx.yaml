@@ -128,8 +128,9 @@ data:
         location /__objectstore_presign {
           internal;
           set_by_lua_block $backend_url { return os.getenv("BACKEND_URL") or "http://backend:8080" }
-          rewrite ^/__objectstore_presign(/.*)$ $1 break;
-          proxy_pass $backend_url$uri$is_args$args;
+          # $request_uri is the client's still-encoded URI (with args); the decoded $uri would
+          # put raw spaces etc. into the upstream request line and the backend answers 400.
+          proxy_pass $backend_url$request_uri;
         }
         {{- end }}
 
